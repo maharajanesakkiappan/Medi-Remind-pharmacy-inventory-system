@@ -135,10 +135,8 @@ MiniProject/
 
 ---
 
-## 👥 Team
+## 👥 
 
 | Name | Role |
 |------|------|
-| [Your Name] | Backend, API, AI Logic |
-| [Member 2] | Frontend, UI |
-| [Member 3] | DB Design, Testing |
+| Maharajan E | Backend, API, AI Logic | Frontend, UI | DB Design, Testing |
