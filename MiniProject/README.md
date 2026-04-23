@@ -137,6 +137,6 @@ MiniProject/
 
 ## 👥 
 
-| Name | Role |
-|------|------|
+|   Name      |                        Role                                 |
+|------       |                                                        -----|
 | Maharajan E | Backend, API, AI Logic | Frontend, UI | DB Design, Testing |
