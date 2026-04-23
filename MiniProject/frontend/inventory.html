@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medi-Remind - Inventory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-slate-900 text-white flex flex-col">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold flex items-center gap-2">
+                    <i data-lucide="activity" class="text-teal-400"></i> Medi-Remind
+                </h1>
+            </div>
+            <nav class="flex-1 px-4 space-y-2">
+                <a href="/" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </a>
+                <a href="/static/inventory.html"
+                    class="flex items-center gap-3 px-4 py-3 bg-slate-800 rounded-lg text-teal-400">
+                    <i data-lucide="package"></i> Inventory
+                </a>
+                <a href="/static/suppliers.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="truck"></i> Suppliers
+                </a>
+                <a href="/static/alerts.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="bell"></i> Alerts
+                </a>
+                <a href="/static/reports.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="file-text"></i> Reports
+                </a>
+            </nav>
+            <div class="p-4 border-t border-slate-800">
+                <button
+                    class="flex items-center gap-3 px-4 py-2 text-slate-400 hover:text-white transition-colors w-full">
+                    <i data-lucide="log-out"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- Header -->
+            <header
+                class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center sticky top-0 z-10">
+                <h2 class="text-2xl font-bold text-slate-800">Inventory Management</h2>
+                <div class="flex items-center gap-3">
+                    <button onclick="openAddMedicineModal()"
+                        class="flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 text-slate-700 transition-colors">
+                        <i data-lucide="pill" class="w-4 h-4"></i> New Medicine
+                    </button>
+                    <button onclick="openAddBatchModal()"
+                        class="flex items-center gap-2 px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white rounded-lg transition-colors shadow-sm">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Add Batch
+                    </button>
+                </div>
+            </header>
+
+            <div class="p-8">
+                <!-- Filters (Placeholder) -->
+                <div class="flex gap-4 mb-6">
+                    <input type="text" placeholder="Search medicines..."
+                        class="px-4 py-2 border border-slate-200 rounded-lg w-64 focus:outline-none focus:border-teal-500">
+                    <select
+                        class="px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-teal-500">
+                        <option>All Statuses</option>
+                        <option value="Green">Safe</option>
+                        <option value="Yellow">Expiring Soon</option>
+                        <option value="Red">Expired</option>
+                    </select>
+                </div>
+
+                <!-- Inventory Table -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                    <table class="min-w-full divide-y divide-slate-100">
+                        <thead class="bg-slate-50">
+                            <tr>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Batch ID</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Medicine</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Qty</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Expiry</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Status</th>
+                                <th
+                                    class="px-6 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table-body" class="divide-y divide-slate-100">
+                            <!-- Rows will be injected here -->
+                            <tr>
+                                <td colspan="6" class="px-6 py-8 text-center text-slate-400 text-sm">Loading
+                                    inventory...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Medicine Modal -->
+    <div id="medicine-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md mx-4 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-slate-800">Add New Medicine</h3>
+                <button onclick="closeModal('medicine-modal')" class="text-slate-400 hover:text-slate-600"><i
+                        data-lucide="x"></i></button>
+            </div>
+            <form id="add-medicine-form" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Brand Name</label>
+                    <input type="text" name="brand_name" required
+                        class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Generic Name</label>
+                    <input type="text" name="generic_name" required
+                        class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-teal-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Category</label>
+                    <input type="text" name="category" required
+                        class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-teal-500">
+                </div>
+                <div class="pt-2 flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('medicine-modal')"
+                        class="px-4 py-2 text-slate-600 hover:bg-slate-50 rounded-lg">Cancel</button>
+                    <button type="submit"
+                        class="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">Display</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Batch Modal -->
+    <div id="batch-modal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md mx-4 overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-slate-800">Add New Batch</h3>
+                <button onclick="closeModal('batch-modal')" class="text-slate-400 hover:text-slate-600"><i
+                        data-lucide="x"></i></button>
+            </div>
+            <form id="add-batch-form" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Medicine</label>
+                    <select id="batch-medicine-select" name="med_id" required
+                        class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-teal-500">
+                        <option value="">Select Medicine</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Supplier</label>
+                    <select id="batch-supplier-select" name="supplier_id" required
+                        class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-teal-500">
+                        <option value="">Select Supplier</option>
+                    </select>
+                    <div class="text-xs text-right mt-1"><a href="/static/suppliers.html"
+                            class="text-teal-600 hover:underline">Add New Supplier</a></div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Quantity</label>
+                        <input type="number" name="quantity" required
+                            class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-teal-500">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Price</label>
+                        <input type="number" step="0.01" name="purchase_price" required
+                            class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-teal-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">Expiry Date</label>
+                    <input type="date" name="expiry_date" required
+                        class="w-full px-4 py-2 border border-slate-200 rounded-lg focus:outline-none focus:border-teal-500">
+                </div>
+                <div class="pt-2 flex justify-end gap-3">
+                    <button type="button" onclick="closeModal('batch-modal')"
+                        class="px-4 py-2 text-slate-600 hover:bg-slate-50 rounded-lg">Cancel</button>
+                    <button type="submit"
+                        class="px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700">Display</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        lucide.createIcons();
+    </script>
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/inventory.js"></script>
+</body>
+
+</html>

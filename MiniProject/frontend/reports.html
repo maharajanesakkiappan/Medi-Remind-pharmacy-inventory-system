@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medi-Remind - Reports</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-slate-900 text-white flex flex-col">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold flex items-center gap-2">
+                    <i data-lucide="activity" class="text-teal-400"></i> Medi-Remind
+                </h1>
+            </div>
+            <nav class="flex-1 px-4 space-y-2">
+                <a href="/" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </a>
+                <a href="/static/inventory.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="package"></i> Inventory
+                </a>
+                <a href="/static/suppliers.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="truck"></i> Suppliers
+                </a>
+                <a href="/static/alerts.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="bell"></i> Alerts
+                </a>
+                <a href="/static/reports.html"
+                    class="flex items-center gap-3 px-4 py-3 bg-slate-800 rounded-lg text-teal-400">
+                    <i data-lucide="file-text"></i> Reports
+                </a>
+            </nav>
+            <div class="p-4 border-t border-slate-800">
+                <button
+                    class="flex items-center gap-3 px-4 py-2 text-slate-400 hover:text-white transition-colors w-full">
+                    <i data-lucide="log-out"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- Header -->
+            <header
+                class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center sticky top-0 z-10">
+                <h2 class="text-2xl font-bold text-slate-800">Reports Generation</h2>
+            </header>
+
+            <div class="p-8">
+                <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <!-- Monthly Expiry Report -->
+                    <div
+                        class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col items-center text-center">
+                        <div class="p-4 bg-red-50 rounded-full text-red-600 mb-4">
+                            <i data-lucide="file-warning" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Monthly Expiry Report</h3>
+                        <p class="text-slate-500 text-sm mb-6">Detailed list of expired items and financial loss
+                            analysis.</p>
+                        <button onclick="window.location.href='/reports/expiry'"
+                            class="px-6 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors flex items-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i> Download PDF
+                        </button>
+                    </div>
+
+                    <!-- Supply Chain Report -->
+                    <div
+                        class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex flex-col items-center text-center">
+                        <div class="p-4 bg-blue-50 rounded-full text-blue-600 mb-4">
+                            <i data-lucide="file-bar-chart" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">Inventory Status Report</h3>
+                        <p class="text-slate-500 text-sm mb-6">Current stock levels, low stock warnings, and reorder
+                            suggestions.</p>
+                        <button onclick="window.location.href='/reports/inventory'"
+                            class="px-6 py-2 bg-slate-900 text-white rounded-lg hover:bg-slate-800 transition-colors flex items-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i> Download PDF
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

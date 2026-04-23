@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medi-Remind - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-slate-900 text-white flex flex-col">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold flex items-center gap-2">
+                    <i data-lucide="activity" class="text-teal-400"></i> Medi-Remind
+                </h1>
+            </div>
+            <nav class="flex-1 px-4 space-y-2">
+                <a href="/" class="flex items-center gap-3 px-4 py-3 bg-slate-800 rounded-lg text-teal-400">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </a>
+                <a href="/static/inventory.html" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="package"></i> Inventory
+                </a>
+                <a href="/static/suppliers.html" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="truck"></i> Suppliers
+                </a>
+                <a href="/static/alerts.html" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="bell"></i> Alerts
+                </a>
+                <a href="/static/reports.html" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="file-text"></i> Reports
+                </a>
+            </nav>
+            <div class="p-4 border-t border-slate-800">
+                <button class="flex items-center gap-3 px-4 py-2 text-slate-400 hover:text-white transition-colors w-full">
+                    <i data-lucide="log-out"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- Header -->
+            <header class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center sticky top-0 z-10">
+                <h2 class="text-2xl font-bold text-slate-800">Dashboard Overview</h2>
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <i data-lucide="bell" class="text-slate-500 cursor-pointer hover:text-slate-700"></i>
+                        <span class="absolute -top-1 -right-1 h-3 w-3 bg-red-500 rounded-full border-2 border-white"></span>
+                    </div>
+                    <div class="h-10 w-10 bg-teal-100 rounded-full flex items-center justify-center text-teal-600 font-bold border border-teal-200">
+                        JS
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-8 space-y-8">
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Total Medicines -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex items-start justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500 mb-1">Total Medicines</p>
+                            <h3 id="stat-total" class="text-3xl font-bold text-slate-900">--</h3>
+                        </div>
+                        <div class="p-3 bg-blue-50 text-blue-600 rounded-lg">
+                            <i data-lucide="pill"></i>
+                        </div>
+                    </div>
+
+                    <!-- Expired Stock -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex items-start justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500 mb-1">Expired Stock</p>
+                            <h3 id="stat-expired" class="text-3xl font-bold text-red-600">--</h3>
+                        </div>
+                        <div class="p-3 bg-red-50 text-red-600 rounded-lg">
+                            <i data-lucide="alert-triangle"></i>
+                        </div>
+                    </div>
+
+                    <!-- Expiring Soon -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex items-start justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500 mb-1">Expiring Soon</p>
+                            <h3 id="stat-warning" class="text-3xl font-bold text-yellow-600">--</h3>
+                        </div>
+                        <div class="p-3 bg-yellow-50 text-yellow-600 rounded-lg">
+                            <i data-lucide="clock"></i>
+                        </div>
+                    </div>
+
+                    <!-- Safe Stock -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 flex items-start justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-slate-500 mb-1">Safe Stock</p>
+                            <h3 id="stat-safe" class="text-3xl font-bold text-green-600">--</h3>
+                        </div>
+                        <div class="p-3 bg-green-50 text-green-600 rounded-lg">
+                            <i data-lucide="check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Grid: Charts & Suggestions -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Expiry Overview Chart -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100 lg:col-span-2">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Inventory Expiry Status</h3>
+                        <div class="h-64">
+                            <canvas id="expiryChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Decision Support -->
+                    <div class="bg-white p-0 rounded-xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
+                        <div class="p-6 border-b border-slate-100 bg-gradient-to-r from-indigo-50 to-white">
+                            <h3 class="text-lg font-bold text-indigo-900 flex items-center gap-2">
+                                <i data-lucide="lightbulb" class="text-yellow-500"></i> AI Suggestions
+                            </h3>
+                            <p class="text-xs text-slate-500 mt-1">Actionable insights for expiring stock</p>
+                        </div>
+                        
+                        <div id="suggestions-container" class="p-6 space-y-4 overflow-y-auto max-h-[400px]">
+                            <!-- Suggestions will be injected here -->
+                            <div class="animate-pulse space-y-3">
+                                <div class="h-4 bg-slate-100 rounded w-3/4"></div>
+                                <div class="h-4 bg-slate-100 rounded w-1/2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        lucide.createIcons();
+    </script>
+    <script src="/static/js/app.js"></script>
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>

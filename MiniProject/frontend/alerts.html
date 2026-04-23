@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medi-Remind - Alerts</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-900">
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-64 bg-slate-900 text-white flex flex-col">
+            <div class="p-6">
+                <h1 class="text-2xl font-bold flex items-center gap-2">
+                    <i data-lucide="activity" class="text-teal-400"></i> Medi-Remind
+                </h1>
+            </div>
+            <nav class="flex-1 px-4 space-y-2">
+                <a href="/" class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="layout-dashboard"></i> Dashboard
+                </a>
+                <a href="/static/inventory.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="package"></i> Inventory
+                </a>
+                <a href="/static/suppliers.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="truck"></i> Suppliers
+                </a>
+                <a href="/static/alerts.html"
+                    class="flex items-center gap-3 px-4 py-3 bg-slate-800 rounded-lg text-teal-400">
+                    <i data-lucide="bell"></i> Alerts
+                </a>
+                <a href="/static/reports.html"
+                    class="flex items-center gap-3 px-4 py-3 hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="file-text"></i> Reports
+                </a>
+            </nav>
+            <div class="p-4 border-t border-slate-800">
+                <button
+                    class="flex items-center gap-3 px-4 py-2 text-slate-400 hover:text-white transition-colors w-full">
+                    <i data-lucide="log-out"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- Header -->
+            <header
+                class="bg-white border-b border-slate-200 px-8 py-4 flex justify-between items-center sticky top-0 z-10">
+                <h2 class="text-2xl font-bold text-slate-800">Alerts & Notifications</h2>
+            </header>
+
+            <div class="p-8">
+                <!-- Alerts Container -->
+                <div id="alerts-container" class="space-y-4 max-w-4xl mx-auto">
+                    <!-- Alerts will be injected here -->
+                    <div class="text-center py-12">
+                        <div class="inline-flex p-4 bg-slate-100 rounded-full text-slate-400 mb-4 animate-pulse">
+                            <i data-lucide="bell-off" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-lg font-medium text-slate-600">Loading alerts...</h3>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Mock loading alerts from inventory status
+        // Ideally we should have an /alerts endpoint or filter inventory
+        async function loadAlerts() {
+            const container = document.getElementById('alerts-container');
+            const inventory = await fetchAPI('/inventory');
+
+            if (!inventory) {
+                container.innerHTML = '<p class="text-center text-slate-500">Failed to load alerts.</p>';
+                return;
+            }
+
+            // Filter issues
+            const issues = inventory.filter(item => item.expiry_status === 'Red' || item.expiry_status === 'Yellow' || item.quantity < 10);
+
+            container.innerHTML = '';
+
+            if (issues.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12">
+                        <div class="inline-flex p-4 bg-green-50 rounded-full text-green-500 mb-4">
+                            <i data-lucide="check-circle" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-lg font-medium text-slate-800">No active alerts</h3>
+                        <p class="text-slate-500">Inventory is healthy!</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            issues.forEach(item => {
+                const alertDiv = document.createElement('div');
+                let colorClass = 'border-slate-200 bg-white';
+                let icon = 'info';
+                let title = 'Notification';
+                let msg = '';
+
+                if (item.expiry_status === 'Red') {
+                    colorClass = 'border-red-200 bg-red-50';
+                    icon = 'alert-triangle';
+                    title = 'Expired Medicine';
+                    msg = `Batch #${item.batch_id} has expired on ${item.expiry_date}. Please remove from stock.`;
+                } else if (item.expiry_status === 'Yellow') {
+                    colorClass = 'border-yellow-200 bg-yellow-50';
+                    icon = 'clock';
+                    title = 'Expiring Soon';
+                    msg = `Batch #${item.batch_id} triggers expiry warning (${item.expiry_date}). Consider discount or transfer.`;
+                } else if (item.quantity < 10) {
+                    colorClass = 'border-orange-200 bg-orange-50';
+                    icon = 'package-minus';
+                    title = 'Low Stock';
+                    msg = `Batch #${item.batch_id} quantity is low (${item.quantity}). Reorder soon.`;
+                }
+
+                alertDiv.className = `p-4 rounded-xl border flex gap-4 ${colorClass}`;
+                alertDiv.innerHTML = `
+                    <div class="shrink-0 pt-1">
+                        <i data-lucide="${icon}" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-slate-900">${title}</h4>
+                        <p class="text-sm text-slate-700 mt-1">${msg}</p>
+                         <button class="text-xs font-semibold underline mt-2 hover:text-slate-900 transition-colors" onclick="checkSuggestions(${item.batch_id})">View Suggestions</button>
+                    </div>
+                `;
+                container.appendChild(alertDiv);
+            });
+            lucide.createIcons();
+        }
+
+        window.checkSuggestions = async (batchId) => {
+            const suggestions = await fetchAPI(`/advanced/suggestions/${batchId}`);
+            if (suggestions && suggestions.length > 0) {
+                const msg = suggestions.map(s => `${s.action}: ${s.reason}`).join('\n');
+                alert(`Suggestions:\n${msg}`);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadAlerts);
+    </script>
+    <script src="/static/js/app.js"></script>
+</body>
+
+</html>
